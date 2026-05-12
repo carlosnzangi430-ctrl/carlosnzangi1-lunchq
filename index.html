@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlos Lunch</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; }
+  input:focus { outline: 2px solid #1565c0; }
+
+  /* Utility styles matching S object */
+  .app { min-height: 100vh; background: linear-gradient(135deg,#e3f0ff 0%,#f7f9fc 100%); }
+  .nav { background: linear-gradient(90deg,#1565c0,#1976d2); color: white; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; height: 52px; box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+  .nav-title { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
+  .nav-btn { background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.5); color: white; border-radius: 6px; padding: 5px 13px; cursor: pointer; font-size: 12px; font-weight: 600; }
+  .nav-btn-danger { background: rgba(229,57,53,0.7); }
+  .card { background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(21,101,192,0.10); padding: 24px; max-width: 480px; margin: 0 auto; }
+  .label { font-size: 13px; font-weight: 600; color: #37474f; margin-top: 14px; display: block; }
+  .input { width: 100%; padding: 10px 12px; border: 1.5px solid #cfd8dc; border-radius: 8px; font-size: 14px; outline: none; margin-top: 4px; }
+  .input-err { border-color: #e53935 !important; }
+  .err-msg { color: #e53935; font-size: 11.5px; margin-top: 3px; }
+  .btn { background: linear-gradient(90deg,#1565c0,#1976d2); color: white; border: none; border-radius: 8px; padding: 11px 28px; font-weight: 700; font-size: 15px; cursor: pointer; width: 100%; margin-top: 10px; }
+  .btn-outline { background: white; color: #1565c0; border: 2px solid #1565c0; border-radius: 8px; padding: 9px 22px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-danger { background: #e53935; color: white; border: none; border-radius: 6px; padding: 5px 10px; cursor: pointer; font-size: 11px; font-weight: 600; }
+  .alert { background: #fff3e0; border: 1.5px solid #ffb74d; border-radius: 8px; padding: 10px 14px; color: #e65100; font-size: 13px; margin-top: 10px; }
+  .alert-success { background: #e8f5e9; border: 1.5px solid #81c784; border-radius: 8px; padding: 10px 14px; color: #2e7d32; font-size: 13px; margin-top: 10px; }
+  .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .th { background: #1565c0; color: white; padding: 8px 7px; text-align: left; font-size: 11px; }
+  .td { padding: 7px; border-bottom: 1px solid #e0e0e0; vertical-align: middle; font-size: 12px; }
+  .badge { background: #e3f0ff; color: #1565c0; border-radius: 12px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+  .timer-box { background: #f0f7ff; border: 1.5px solid #90caf9; border-radius: 10px; padding: 10px 14px; text-align: center; margin-top: 14px; }
+  .link-box { background: #f0f7ff; border: 1.5px solid #90caf9; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .dl-box { background: #e8f5e9; border: 1.5px solid #81c784; border-radius: 12px; padding: 16px; margin-top: 14px; }
+
+  .hidden { display: none !important; }
+
+  /* Tab styles */
+  .tab-bar { display: flex; border-bottom: 2px solid #e3f0ff; }
+  .tab-btn { flex: 1; padding: 11px; border: none; background: white; color: #78909c; font-weight: 500; cursor: pointer; font-size: 12px; }
+  .tab-btn.active { background: #e3f0ff; color: #1565c0; font-weight: 700; }
+
+  /* Stat card */
+  .stat-card { flex: 1; min-width: 120px; background: white; border-radius: 12px; padding: 14px 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+  .stat-val { font-size: 26px; font-weight: 800; }
+  .stat-label { font-size: 12px; color: #78909c; }
+
+  /* Download link rows */
+  .dl-link { display: flex; align-items: center; gap: 10px; background: white; border: 1.5px solid #a5d6a7; border-radius: 8px; padding: 11px 14px; margin-bottom: 10px; text-decoration: none; color: #1b5e20; font-weight: 600; font-size: 13px; }
+  .dl-link-label { flex: 1; }
+  .dl-link-sub { font-size: 11px; color: #66bb6a; font-weight: 400; }
+  .dl-badge { background: #2e7d32; color: white; border-radius: 6px; padding: 4px 12px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ======== HOME VIEW ======== -->
+<div id="view-home" class="app">
+  <nav class="nav">
+    <span class="nav-title">Carlos Lunch</span>
+    <button class="nav-btn" id="btn-admin-nav">Admin Login</button>
+  </nav>
+  <div style="padding:26px 16px">
+    <div class="card">
+      <input class="input" id="home-search-input" style="margin-top:0" placeholder="Enter your ID Number to check status">
+      <div id="home-search-result" style="margin-top:8px"></div>
+
+      <!-- Robot -->
+      <div style="display:flex;justify-content:center;margin:18px 0 10px">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#5d4037,#8d6e63);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(93,64,55,0.25);position:relative">
+          <svg width="46" height="18" viewBox="0 0 46 18">
+            <rect x="1" y="2" width="16" height="14" rx="4" fill="#fff" opacity="0.9"/>
+            <circle cx="9" cy="9" r="4" fill="#5d4037"/>
+            <circle cx="9" cy="9" r="2" fill="white"/>
+            <rect x="29" y="2" width="16" height="14" rx="4" fill="#fff" opacity="0.9"/>
+            <circle cx="37" cy="9" r="4" fill="#5d4037"/>
+            <circle cx="37" cy="9" r="2" fill="white"/>
+            <rect x="17" y="7" width="12" height="4" rx="2" fill="#fff" opacity="0.5"/>
+          </svg>
+          <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:28px;height:8px;background:rgba(255,255,255,0.3);border-radius:4px"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #222;margin:0 auto"></div>
+        <div style="background:#222;color:white;border-radius:14px;padding:10px 16px;font-size:13px;max-width:280px;text-align:center;line-height:1.5">
+          Good morning ☀️ I'm Carlos — I serve lunch to time conscious comrades 🙂.
+        </div>
+      </div>
+
+      <!-- Timer -->
+      <div class="timer-box">
+        <div style="font-size:11px;color:#1565c0;font-weight:600;display:flex;align-items:center;gap:5px;justify-content:center">🍽️ Lunch Requests close in</div>
+        <div id="countdown-home" style="font-size:18px;font-weight:700;color:#1565c0;margin-top:4px"></div>
+      </div>
+
+      <!-- Share link -->
+      <div style="margin-top:14px">
+        <div style="font-size:12px;font-weight:700;color:#37474f;margin-bottom:4px">🔗 Share with comrades:</div>
+        <div class="link-box">
+          <span id="share-link-home" style="flex:1;font-size:11px;color:#1565c0;word-break:break-all;font-family:monospace"></span>
+          <button id="copy-btn-home" style="background:#1565c0;color:white;border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:700">Copy</button>
+        </div>
+      </div>
+
+      <button class="btn" id="btn-go-form" style="margin-top:14px">🍽️ Submit Lunch Request</button>
+      <div style="text-align:center;margin-top:8px;color:#90a4ae;font-size:12px" id="home-count">0 comrades registered</div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== FORM VIEW ======== -->
+<div id="view-form" class="app hidden">
+  <nav class="nav">
+    <span class="nav-title">Carlos Lunch</span>
+    <button class="nav-btn" id="btn-form-back">← Back</button>
+  </nav>
+  <div style="padding:28px 16px">
+    <div class="card">
+      <h2 style="margin:0 0 4px;color:#1565c0;font-size:20px;text-align:center">🍽️ Register for Lunch</h2>
+      <p style="text-align:center;color:#78909c;font-size:13px;margin-bottom:16px">Fill in your details to submit a lunch request</p>
+      <div id="form-success" class="alert-success hidden">✅ Lunch request submitted successfully!</div>
+      <div id="form-dup-alert" class="alert hidden"></div>
+      <label class="label">Full Name *</label>
+      <input class="input" id="f-fullName" name="fullName" placeholder="e.g. John Kamau Mwangi">
+      <div class="err-msg hidden" id="err-fullName"></div>
+      <label class="label">ID Number *</label>
+      <input class="input" id="f-idNumber" name="idNumber" placeholder="National ID / Staff ID">
+      <div class="err-msg hidden" id="err-idNumber"></div>
+      <label class="label">Mobile Number *</label>
+      <input class="input" id="f-mobile" name="mobile" placeholder="e.g. +254712345678">
+      <div class="err-msg hidden" id="err-mobile"></div>
+      <button class="btn" id="btn-submit-form">Submit Lunch Request</button>
+      <button class="btn btn-outline" id="btn-submit-another" style="width:100%;margin-top:10px" class="hidden">Submit Another</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ADMIN LOGIN ======== -->
+<div id="view-adminLogin" class="app hidden">
+  <nav class="nav">
+    <span class="nav-title">Carlos Lunch</span>
+    <button class="nav-btn" id="btn-adminlogin-back">← Back</button>
+  </nav>
+  <div style="padding:40px 16px">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:18px">
+        <div style="font-size:36px">🔐</div>
+        <h2 style="margin:6px 0;color:#1565c0;font-size:20px">Admin Login</h2>
+        <p style="color:#78909c;font-size:13px">Enter your credentials to continue</p>
+      </div>
+      <label class="label">Username</label>
+      <input class="input" id="admin-user" placeholder="Username">
+      <label class="label">Password</label>
+      <input class="input" id="admin-pass" type="password" placeholder="Password">
+      <div id="admin-error" class="alert hidden"></div>
+      <button class="btn" id="btn-admin-login" style="margin-top:18px">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======== ADMIN PANEL ======== -->
+<div id="view-admin" class="app hidden">
+  <nav class="nav">
+    <span class="nav-title">Carlos Lunch — Admin</span>
+    <div style="display:flex;gap:8px">
+      <button class="nav-btn" id="btn-reset-timer" title="Restart the 3-minute submission window">⏱ Reset Timer</button>
+      <button class="nav-btn" id="btn-toggle-export">⬇ Export</button>
+      <button class="nav-btn nav-btn-danger" id="btn-logout">Logout</button>
+    </div>
+  </nav>
+  <div style="padding:20px 14px">
+
+    <!-- Stats -->
+    <div style="display:flex;gap:12px;max-width:860px;margin:0 auto 16px;flex-wrap:wrap">
+      <div class="stat-card" style="border-left:4px solid #1565c0">
+        <div class="stat-val" style="color:#1565c0" id="stat-total">0</div>
+        <div class="stat-label">Total Comrades</div>
+      </div>
+      <div class="stat-card" style="border-left:4px solid #2e7d32">
+        <div class="stat-val" style="color:#2e7d32" id="stat-today">0</div>
+        <div class="stat-label">Today</div>
+      </div>
+    </div>
+
+    <!-- Export panel -->
+    <div id="admin-export-panel" class="hidden" style="max-width:860px;margin:0 auto 16px">
+      <div class="dl-box" id="dl-panel-top"></div>
+    </div>
+
+    <!-- Share link -->
+    <div style="max-width:860px;margin:0 auto 14px;background:white;border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.06)">
+      <div style="font-size:12px;font-weight:700;color:#37474f;margin-bottom:4px">🔗 Share with comrades:</div>
+      <div class="link-box">
+        <span id="share-link-admin" style="flex:1;font-size:11px;color:#1565c0;word-break:break-all;font-family:monospace"></span>
+        <button id="copy-btn-admin" style="background:#1565c0;color:white;border:none;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:700">Copy</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="max-width:860px;margin:0 auto;background:white;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,0.07);overflow:hidden">
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="list">📋 All Comrades</button>
+        <button class="tab-btn" data-tab="search">🔍 Search by ID</button>
+        <button class="tab-btn" data-tab="payments">💸 Payments</button>
+        <button class="tab-btn" data-tab="export">📥 Export</button>
+      </div>
+      <div style="padding:18px">
+
+        <!-- List tab -->
+        <div id="tab-list">
+          <div id="tab-list-empty" style="text-align:center;color:#90a4ae;padding:36px 0;font-size:14px">No comrades registered yet.</div>
+          <div id="tab-list-table" class="hidden" style="overflow-x:auto">
+            <table class="table">
+              <thead><tr>
+                <th class="th">#</th><th class="th">Full Name</th><th class="th">ID No.</th>
+                <th class="th">Mobile</th><th class="th">Date</th><th class="th">Send</th><th class="th">Del</th>
+              </tr></thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Search tab -->
+        <div id="tab-search" class="hidden">
+          <div style="display:flex;gap:8px;margin-bottom:14px">
+            <input class="input" id="admin-search-input" style="margin-top:0;flex:1" placeholder="Enter ID Number...">
+            <button class="btn-outline" id="btn-admin-search" style="white-space:nowrap">Search</button>
+          </div>
+          <div id="admin-search-result"></div>
+        </div>
+
+        <!-- Export tab -->
+        <div id="tab-export" class="hidden">
+          <div class="dl-box" id="dl-panel-tab"></div>
+        </div>
+
+        <!-- Payments tab -->
+        <div id="tab-payments" class="hidden">
+          <div style="margin-bottom:14px">
+            <div style="font-size:13px;font-weight:700;color:#37474f;margin-bottom:6px">💳 Send Lunch Money to Comrades</div>
+            <div style="font-size:12px;color:#78909c;margin-bottom:10px">Set lunch amount per person, then generate M-Pesa payment prompts to send to each comrade via <strong>0708693413</strong>.</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+              <label style="font-size:13px;font-weight:600;color:#37474f">Lunch Amount (KES):</label>
+              <input class="input" id="lunch-amount" type="number" min="1" placeholder="e.g. 250" style="width:120px;margin-top:0">
+              <button class="btn-outline" id="btn-set-amount" style="padding:8px 16px;font-size:13px">Set Amount</button>
+            </div>
+            <div id="payments-alert" class="alert hidden"></div>
+          </div>
+          <div id="payments-list"></div>
+          <!-- Payment modal -->
+          <div id="pay-modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px">
+            <div style="background:white;border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.25)">
+              <div style="text-align:center;margin-bottom:16px">
+                <div style="font-size:32px">📲</div>
+                <h3 style="color:#1565c0;margin:6px 0 4px;font-size:17px">M-Pesa Payment Prompt</h3>
+                <div style="font-size:12px;color:#78909c">Send lunch money via M-Pesa</div>
+              </div>
+              <div id="pay-modal-body" style="background:#f0f7ff;border:1.5px solid #90caf9;border-radius:10px;padding:16px;font-size:13px;line-height:2"></div>
+              <div style="margin-top:14px;display:flex;gap:8px">
+                <button id="btn-copy-prompt" style="flex:1;background:#2e7d32;color:white;border:none;border-radius:8px;padding:10px;font-weight:700;font-size:13px;cursor:pointer">📋 Copy Prompt</button>
+                <button id="btn-close-modal" style="flex:1;background:#e0e0e0;color:#37474f;border:none;border-radius:8px;padding:10px;font-weight:700;font-size:13px;cursor:pointer">Close</button>
+              </div>
+              <div id="pay-sent-mark" class="hidden" style="margin-top:10px;text-align:center">
+                <button id="btn-mark-sent" style="background:#1565c0;color:white;border:none;border-radius:8px;padding:9px 20px;font-weight:700;font-size:13px;cursor:pointer;width:100%">✅ Mark as Sent</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_USER = "Carlos";
+  const ADMIN_PASS = "Carlos12";
+
+  // ---- Storage ----
+  function getStored() {
+    try { return JSON.parse(localStorage.getItem("carlos_comrades") || "[]"); } catch { return []; }
+  }
+  function saveStored(data) {
+    try { localStorage.setItem("carlos_comrades", JSON.stringify(data)); } catch(e) {}
+  }
+
+  let comrades = getStored();
+  let isAdminLoggedIn = false;
+  let currentView = "home";
+  let adminTab = "list";
+  let copyTimeout = null;
+
+  // ---- View switching ----
+  function showView(name) {
+    ["home","form","adminLogin","admin"].forEach(v => {
+      document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+    });
+    currentView = name;
+    if (name === "home") refreshHome();
+    if (name === "admin") refreshAdmin();
+  }
+
+  // ---- Countdown ----
+  // Persist deadline in localStorage so it survives page refresh
+  const CD_KEY = "carlos_lunch_deadline";
+  let countdownEnd;
+  const stored_cd = localStorage.getItem(CD_KEY);
+  if (stored_cd && Number(stored_cd) > Date.now()) {
+    countdownEnd = Number(stored_cd);
+  } else {
+    countdownEnd = Date.now() + 3 * 60 * 1000;
+    localStorage.setItem(CD_KEY, countdownEnd);
+  }
+
+  function isDeadlinePassed() { return Date.now() >= countdownEnd; }
+
+  function applyFormLockState() {
+    const closed = isDeadlinePassed();
+    const submitBtn = document.getElementById("btn-submit-form");
+    const goFormBtn = document.getElementById("btn-go-form");
+
+    // Lock / unlock Submit button inside form
+    submitBtn.disabled = closed;
+    submitBtn.style.opacity = closed ? "0.45" : "1";
+    submitBtn.style.cursor = closed ? "not-allowed" : "pointer";
+    submitBtn.textContent = closed ? "🔒 Submissions Closed" : "Submit Lunch Request";
+
+    // Lock / unlock the home "Submit Lunch Request" button
+    goFormBtn.disabled = closed;
+    goFormBtn.style.opacity = closed ? "0.45" : "1";
+    goFormBtn.style.cursor = closed ? "not-allowed" : "pointer";
+    goFormBtn.textContent = closed ? "🔒 Submissions Closed" : "🍽️ Submit Lunch Request";
+  }
+
+  function updateCountdown() {
+    const diff = countdownEnd - Date.now();
+    const el = document.getElementById("countdown-home");
+    if (diff <= 0) {
+      el.textContent = "⛔ Lunch Requests closed";
+      el.style.color = "#e53935"; el.style.fontSize = "13px";
+      applyFormLockState();
+    } else {
+      const m = Math.floor(diff / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      el.textContent = String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s";
+      // Turn red in last 30 seconds
+      el.style.color = diff < 30000 ? "#e53935" : "#1565c0";
+      applyFormLockState();
+    }
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ---- Share link ----
+  const shareLink = window.location.href;
+  document.getElementById("share-link-home").textContent = shareLink;
+  document.getElementById("share-link-admin").textContent = shareLink;
+
+  function copyLink(btnId) {
+    const btn = document.getElementById(btnId);
+    navigator.clipboard.writeText(shareLink).catch(() => {
+      const el = document.createElement("textarea");
+      el.value = shareLink; document.body.appendChild(el); el.select();
+      document.execCommand("copy"); document.body.removeChild(el);
+    });
+    btn.textContent = "✓ Copied!"; btn.style.background = "#2e7d32";
+    clearTimeout(copyTimeout);
+    copyTimeout = setTimeout(() => { btn.textContent = "Copy"; btn.style.background = "#1565c0"; }, 2500);
+  }
+  document.getElementById("copy-btn-home").addEventListener("click", () => copyLink("copy-btn-home"));
+  document.getElementById("copy-btn-admin").addEventListener("click", () => copyLink("copy-btn-admin"));
+
+  // ---- Home ----
+  function refreshHome() {
+    const c = comrades.length;
+    document.getElementById("home-count").textContent = c + " comrade" + (c !== 1 ? "s" : "") + " registered";
+    document.getElementById("home-search-input").value = "";
+    document.getElementById("home-search-result").innerHTML = "";
+    document.getElementById("btn-admin-nav").textContent = isAdminLoggedIn ? "Admin Panel" : "Admin Login";
+  }
+
+  document.getElementById("home-search-input").addEventListener("input", function() {
+    if (!this.value) document.getElementById("home-search-result").innerHTML = "";
+  });
+  document.getElementById("home-search-input").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") doHomeSearch();
+  });
+
+  function doHomeSearch() {
+    const q = document.getElementById("home-search-input").value.trim().toLowerCase();
+    if (!q) return;
+    const found = comrades.find(c => c.idNumber.trim().toLowerCase() === q);
+    const res = document.getElementById("home-search-result");
+    if (found) {
+      res.innerHTML = `<div class="alert-success" style="margin-top:8px">✅ <strong>${found.fullName}</strong> — your lunch request is registered!</div>`;
+    } else {
+      res.innerHTML = `<div class="alert" style="margin-top:8px">❌ No record found for that ID. Please submit a lunch request.</div>`;
+    }
+  }
+
+  document.getElementById("btn-admin-nav").addEventListener("click", () => {
+    showView(isAdminLoggedIn ? "admin" : "adminLogin");
+  });
+  document.getElementById("btn-go-form").addEventListener("click", () => {
+    if (isDeadlinePassed()) return; // button is disabled/greyed but extra safety
+    resetForm(); showView("form");
+  });
+
+  // ---- Form ----
+  function resetForm() {
+    ["fullName","idNumber","mobile"].forEach(f => {
+      document.getElementById("f-"+f).value = "";
+      document.getElementById("f-"+f).classList.remove("input-err");
+      const e = document.getElementById("err-"+f); e.textContent=""; e.classList.add("hidden");
+    });
+    document.getElementById("form-success").classList.add("hidden");
+    document.getElementById("form-dup-alert").classList.add("hidden");
+    document.getElementById("btn-submit-another").style.display = "none";
+  }
+
+  document.getElementById("btn-form-back").addEventListener("click", () => { showView("home"); });
+  document.getElementById("btn-submit-another").addEventListener("click", () => {
+    resetForm();
+  });
+
+  document.getElementById("btn-submit-form").addEventListener("click", () => {
+    if (isDeadlinePassed()) {
+      const d = document.getElementById("form-dup-alert");
+      d.textContent = "⛔ Lunch request submissions are now closed.";
+      d.classList.remove("hidden");
+      return;
+    }
+    const fullName = document.getElementById("f-fullName").value;
+    const idNumber = document.getElementById("f-idNumber").value;
+    const mobile   = document.getElementById("f-mobile").value;
+    let valid = true;
+
+    [["fullName","Full name is required"],["idNumber","ID number is required"],["mobile","Mobile number is required"]].forEach(([f,msg]) => {
+      const val = document.getElementById("f-"+f).value.trim();
+      const errEl = document.getElementById("err-"+f);
+      const inp = document.getElementById("f-"+f);
+      if (!val) {
+        errEl.textContent = msg; errEl.classList.remove("hidden"); inp.classList.add("input-err"); valid = false;
+      } else {
+        errEl.classList.add("hidden"); inp.classList.remove("input-err");
+      }
+    });
+
+    const mob = document.getElementById("f-mobile").value.trim();
+    if (mob && !/^\+?[\d\s\-]{9,15}$/.test(mob)) {
+      const errEl = document.getElementById("err-mobile");
+      errEl.textContent = "Enter a valid mobile number"; errEl.classList.remove("hidden");
+      document.getElementById("f-mobile").classList.add("input-err"); valid = false;
+    }
+
+    if (!valid) return;
+
+    const dupPhone = comrades.find(c => c.mobile.replace(/\D/g,"") === mob.replace(/\D/g,""));
+    if (dupPhone) {
+      const d = document.getElementById("form-dup-alert");
+      d.textContent = `⚠️ Phone already registered under "${dupPhone.fullName}".`; d.classList.remove("hidden"); return;
+    }
+    const dupId = comrades.find(c => c.idNumber.trim() === document.getElementById("f-idNumber").value.trim());
+    if (dupId) {
+      const d = document.getElementById("form-dup-alert");
+      d.textContent = `⚠️ ID already registered under "${dupId.fullName}".`; d.classList.remove("hidden"); return;
+    }
+
+    comrades.push({ fullName: document.getElementById("f-fullName").value, idNumber: document.getElementById("f-idNumber").value, mobile: mob, date: new Date().toLocaleString(), id: Date.now() });
+    saveStored(comrades);
+    document.getElementById("form-success").classList.remove("hidden");
+    document.getElementById("form-dup-alert").classList.add("hidden");
+    document.getElementById("btn-submit-another").style.display = "block";
+    ["fullName","idNumber","mobile"].forEach(f => { document.getElementById("f-"+f).value = ""; document.getElementById("f-"+f).classList.remove("input-err"); });
+  });
+
+  // ---- Admin Login ----
+  document.getElementById("btn-adminlogin-back").addEventListener("click", () => showView("home"));
+  document.getElementById("btn-admin-login").addEventListener("click", doAdminLogin);
+  ["admin-user","admin-pass"].forEach(id => {
+    document.getElementById(id).addEventListener("keydown", e => { if (e.key === "Enter") doAdminLogin(); });
+  });
+  function doAdminLogin() {
+    const u = document.getElementById("admin-user").value;
+    const p = document.getElementById("admin-pass").value;
+    const errEl = document.getElementById("admin-error");
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      isAdminLoggedIn = true; errEl.classList.add("hidden"); showView("admin");
+    } else {
+      errEl.textContent = "Invalid credentials. Please try again."; errEl.classList.remove("hidden");
+    }
+  }
+
+  // ---- Admin Panel ----
+  document.getElementById("btn-reset-timer").addEventListener("click", () => {
+    if (!confirm("Reset the 3-minute submission window? This will allow new submissions.")) return;
+    countdownEnd = Date.now() + 3 * 60 * 1000;
+    localStorage.setItem(CD_KEY, countdownEnd);
+    updateCountdown();
+    alert("✅ Timer reset! Submissions open for 3 minutes.");
+  });
+
+  document.getElementById("btn-logout").addEventListener("click", () => {
+    isAdminLoggedIn = false;
+    document.getElementById("admin-user").value = "";
+    document.getElementById("admin-pass").value = "";
+    showView("home");
+  });
+
+  document.getElementById("btn-toggle-export").addEventListener("click", () => {
+    const p = document.getElementById("admin-export-panel");
+    const hidden = p.classList.toggle("hidden");
+    document.getElementById("btn-toggle-export").textContent = "⬇ " + (hidden ? "Export" : "Hide");
+    if (!hidden) renderDownloadPanel("dl-panel-top");
+  });
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      adminTab = this.dataset.tab;
+      ["list","search","payments","export"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== adminTab));
+      if (adminTab === "export") renderDownloadPanel("dl-panel-tab");
+      if (adminTab === "list") renderAdminTable();
+      if (adminTab === "payments") renderPaymentsTab();
+    });
+  });
+
+  // ---- Payments ----
+  let paymentsSent = {};
+  let lunchAmount = 0;
+  let currentPayId = null;
+  const MPESA_NUMBER = "0708693413";
+
+  function renderPaymentsTab() {
+    const pl = document.getElementById("payments-list");
+    const alert = document.getElementById("payments-alert");
+    if (comrades.length === 0) {
+      pl.innerHTML = `<div style="text-align:center;color:#90a4ae;padding:36px 0;font-size:14px">No comrades registered yet.</div>`;
+      return;
+    }
+    const sentCount = Object.values(paymentsSent).filter(Boolean).length;
+    pl.innerHTML = `
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <div class="stat-card" style="border-left:4px solid #1565c0;min-width:100px">
+          <div class="stat-val" style="color:#1565c0;font-size:20px">${comrades.length}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid #2e7d32;min-width:100px">
+          <div class="stat-val" style="color:#2e7d32;font-size:20px">${sentCount}</div>
+          <div class="stat-label">Sent</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid #e53935;min-width:100px">
+          <div class="stat-val" style="color:#e53935;font-size:20px">${comrades.length - sentCount}</div>
+          <div class="stat-label">Pending</div>
+        </div>
+        ${lunchAmount > 0 ? `<div class="stat-card" style="border-left:4px solid #f9a825;min-width:100px">
+          <div class="stat-val" style="color:#f9a825;font-size:20px">KES ${(comrades.length * lunchAmount).toLocaleString()}</div>
+          <div class="stat-label">Total Cost</div>
+        </div>` : ""}
+      </div>
+      ${comrades.map(c => `
+        <div style="display:flex;align-items:center;gap:10px;background:${paymentsSent[c.id]?"#e8f5e9":"white"};border:1.5px solid ${paymentsSent[c.id]?"#81c784":"#e0e0e0"};border-radius:10px;padding:11px 14px;margin-bottom:8px;flex-wrap:wrap">
+          <div style="flex:1;min-width:160px">
+            <div style="font-weight:700;font-size:13px;color:#263238">${c.fullName}</div>
+            <div style="font-size:11px;color:#78909c">${c.mobile} &nbsp;·&nbsp; ID: ${c.idNumber}</div>
+          </div>
+          ${paymentsSent[c.id]
+            ? `<span style="background:#2e7d32;color:white;border-radius:12px;padding:3px 12px;font-size:11px;font-weight:700">✅ Sent</span>`
+            : `<button style="background:#1565c0;color:white;border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:12px;cursor:pointer" onclick="openPayModal(${c.id})">💸 Send Money</button>`
+          }
+        </div>`).join("")}`;
+    alert.classList.add("hidden");
+  }
+
+  function openPayModal(id) {
+    if (!lunchAmount || lunchAmount <= 0) {
+      const alert = document.getElementById("payments-alert");
+      alert.textContent = "⚠️ Please set a lunch amount first before sending payments.";
+      alert.classList.remove("hidden");
+      if (adminTab !== "payments") {
+        document.querySelectorAll(".tab-btn").forEach(b => { b.classList.remove("active"); if(b.dataset.tab==="payments") b.classList.add("active"); });
+        ["list","search","payments","export"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== "payments"));
+        adminTab = "payments";
+        renderPaymentsTab();
+      }
+      return;
+    }
+    const c = comrades.find(x => x.id === id);
+    if (!c) return;
+    currentPayId = id;
+    const mobile = c.mobile.replace(/\D/g,"").replace(/^0/,"254").replace(/^(?!254)/,"254");
+    // Build M-Pesa USSD deep-link: *840*amount*number#
+    const ussdCode = encodeURIComponent(`*840*${lunchAmount}*${MPESA_NUMBER}#`);
+    const telLink = `tel:${ussdCode}`;
+
+    document.getElementById("pay-modal-body").innerHTML = `
+      <div><span style="font-weight:700;color:#37474f;display:inline-block;min-width:130px">👤 Recipient:</span> <strong>${c.fullName}</strong></div>
+      <div><span style="font-weight:700;color:#37474f;display:inline-block;min-width:130px">📱 Their Number:</span> <strong>${c.mobile}</strong></div>
+      <div><span style="font-weight:700;color:#37474f;display:inline-block;min-width:130px">💰 Amount:</span> <strong>KES ${lunchAmount}</strong></div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid #bee3f8">
+        <div style="font-weight:700;color:#1565c0;margin-bottom:6px;font-size:12px">📲 M-Pesa Send Money Steps:</div>
+        <div style="font-size:12px;color:#263238;line-height:1.9">
+          1. Go to <strong>M-Pesa</strong> → <strong>Send Money</strong><br>
+          2. Enter number: <strong>${MPESA_NUMBER}</strong><br>
+          3. Amount: <strong>KES ${lunchAmount}</strong><br>
+          4. Reference: <strong>Lunch – ${c.fullName}</strong><br>
+          5. Confirm with your M-Pesa PIN
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <a href="${telLink}" style="display:block;background:#4caf50;color:white;text-decoration:none;text-align:center;border-radius:8px;padding:11px;font-weight:700;font-size:14px;letter-spacing:0.3px">
+          📲 Open M-Pesa on Phone
+        </a>
+        <div style="font-size:10.5px;color:#78909c;text-align:center;margin-top:5px">Tapping this on your phone will launch M-Pesa with the details pre-filled</div>
+      </div>`;
+    document.getElementById("pay-modal").classList.remove("hidden");
+    document.getElementById("pay-sent-mark").classList.remove("hidden");
+  }
+
+  document.getElementById("btn-close-modal").addEventListener("click", () => {
+    document.getElementById("pay-modal").classList.add("hidden");
+    currentPayId = null;
+  });
+
+  document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+    const c = comrades.find(x => x.id === currentPayId);
+    if (!c) return;
+    const text = `M-Pesa Send Money\nTo: ${MPESA_NUMBER}\nAmount: KES ${lunchAmount}\nReference: Lunch – ${c.fullName}`;
+    navigator.clipboard.writeText(text).catch(() => {
+      const el = document.createElement("textarea");
+      el.value = text; document.body.appendChild(el); el.select();
+      document.execCommand("copy"); document.body.removeChild(el);
+    });
+    const btn = document.getElementById("btn-copy-prompt");
+    btn.textContent = "✓ Copied!"; btn.style.background = "#1565c0";
+    setTimeout(() => { btn.textContent = "📋 Copy Prompt"; btn.style.background = "#2e7d32"; }, 2000);
+  });
+
+  document.getElementById("btn-mark-sent").addEventListener("click", () => {
+    if (currentPayId) {
+      paymentsSent[currentPayId] = true;
+      document.getElementById("pay-modal").classList.add("hidden");
+      currentPayId = null;
+      renderPaymentsTab();
+      renderAdminTable();
+    }
+  });
+
+  document.getElementById("btn-set-amount").addEventListener("click", () => {
+    const val = parseFloat(document.getElementById("lunch-amount").value);
+    if (!val || val <= 0) {
+      const alert = document.getElementById("payments-alert");
+      alert.textContent = "⚠️ Please enter a valid amount.";
+      alert.classList.remove("hidden");
+      return;
+    }
+    lunchAmount = val;
+    document.getElementById("payments-alert").classList.add("hidden");
+    renderPaymentsTab();
+  });
+
+  function refreshAdmin() {
+    const total = comrades.length;
+    const todayStr = new Date().toLocaleDateString();
+    const todayCount = comrades.filter(c => c.date.startsWith(todayStr)).length;
+    document.getElementById("stat-total").textContent = total;
+    document.getElementById("stat-today").textContent = todayCount;
+    renderAdminTable();
+    document.getElementById("admin-search-result").innerHTML = "";
+    document.getElementById("admin-search-input").value = "";
+  }
+
+  function renderAdminTable() {
+    const empty = document.getElementById("tab-list-empty");
+    const tableWrap = document.getElementById("tab-list-table");
+    const tbody = document.getElementById("admin-table-body");
+    if (comrades.length === 0) {
+      empty.classList.remove("hidden"); tableWrap.classList.add("hidden");
+    } else {
+      empty.classList.add("hidden"); tableWrap.classList.remove("hidden");
+      tbody.innerHTML = comrades.map((c,i) => {
+        const sent = paymentsSent[c.id] ? '✅' : '💸';
+        const sentStyle = paymentsSent[c.id] ? 'background:#2e7d32;' : 'background:#1565c0;';
+        return `
+        <tr style="background:${i%2===0?"#f8fbff":"white"}">
+          <td class="td"><span class="badge">${i+1}</span></td>
+          <td class="td" style="font-weight:600">${c.fullName}</td>
+          <td class="td">${c.idNumber}</td>
+          <td class="td">${c.mobile}</td>
+          <td class="td" style="color:#78909c">${c.date}</td>
+          <td class="td"><button style="${sentStyle}color:white;border:none;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px;font-weight:600" onclick="openPayModal(${c.id})">${sent} Send</button></td>
+          <td class="td"><button class="btn-danger" onclick="deleteEntry(${c.id})">✕</button></td>
+        </tr>`;
+      }).join("");
+    }
+  }
+
+  function deleteEntry(id) {
+    comrades = comrades.filter(c => c.id !== id);
+    saveStored(comrades);
+    refreshAdmin();
+  }
+
+  // Admin search
+  document.getElementById("btn-admin-search").addEventListener("click", doAdminSearch);
+  document.getElementById("admin-search-input").addEventListener("keydown", e => { if(e.key==="Enter") doAdminSearch(); });
+  function doAdminSearch() {
+    const q = document.getElementById("admin-search-input").value.trim().toLowerCase();
+    if (!q) return;
+    const found = comrades.find(c => c.idNumber.trim().toLowerCase() === q);
+    const res = document.getElementById("admin-search-result");
+    if (found) {
+      res.innerHTML = `<div style="background:#e8f5e9;border:1.5px solid #81c784;border-radius:10px;padding:14px">
+        <div style="font-weight:700;color:#2e7d32;margin-bottom:8px">✅ Found</div>
+        ${[["Full Name",found.fullName],["ID Number",found.idNumber],["Mobile",found.mobile],["Date",found.date]].map(([k,v]) =>
+          `<div style="display:flex;gap:10px;margin-bottom:5px">
+            <span style="font-weight:600;color:#37474f;min-width:110px;font-size:12px">${k}:</span>
+            <span style="color:#263238;font-size:12px">${v}</span>
+          </div>`).join("")}
+      </div>`;
+    } else {
+      res.innerHTML = `<div class="alert">No record found for: <strong>${document.getElementById("admin-search-input").value}</strong></div>`;
+    }
+  }
+
+  // ---- Download panel ----
+  function buildHtmlContent() {
+    const rows = comrades.map((c,i) => `
+      <tr style="background:${i%2===0?"#f0f7ff":"#ffffff"}">
+        <td style="padding:9px 8px;font-size:12px;border-bottom:1px solid #ddd">${i+1}</td>
+        <td style="padding:9px 8px;font-size:12px;border-bottom:1px solid #ddd">${c.fullName}</td>
+        <td style="padding:9px 8px;font-size:12px;border-bottom:1px solid #ddd">${c.idNumber}</td>
+        <td style="padding:9px 8px;font-size:12px;border-bottom:1px solid #ddd">${c.mobile}</td>
+        <td style="padding:9px 8px;font-size:12px;border-bottom:1px solid #ddd">${c.date}</td>
+      </tr>`).join("");
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Carlos Lunch Requests</title></head>
+<body style="font-family:Arial,sans-serif;margin:40px">
+<h1 style="color:#1565c0;border-bottom:3px solid #1565c0;padding-bottom:10px">Carlos Lunch Request — Registered Comrades</h1>
+<p style="color:#555">Generated: ${new Date().toLocaleString()} | Total: <strong>${comrades.length}</strong> comrades</p>
+<table style="width:100%;border-collapse:collapse;margin-top:20px">
+  <thead><tr>
+    <th style="background:#1565c0;color:white;padding:10px 8px;text-align:left;font-size:13px">#</th>
+    <th style="background:#1565c0;color:white;padding:10px 8px;text-align:left;font-size:13px">Full Name</th>
+    <th style="background:#1565c0;color:white;padding:10px 8px;text-align:left;font-size:13px">ID Number</th>
+    <th style="background:#1565c0;color:white;padding:10px 8px;text-align:left;font-size:13px">Mobile</th>
+    <th style="background:#1565c0;color:white;padding:10px 8px;text-align:left;font-size:13px">Date Submitted</th>
+  </tr></thead>
+  <tbody>${rows || '<tr><td colspan="5" style="padding:16px;text-align:center;color:#999">No records yet</td></tr>'}</tbody>
+</table>
+<p style="margin-top:30px;font-size:11px;color:#888">Carlos Lunch Request System &copy; ${new Date().getFullYear()}</p>
+</body></html>`;
+  }
+
+  function buildCsvContent() {
+    const header = "#,Full Name,ID Number,Mobile,Date Submitted\n";
+    const rows = comrades.map((c,i) => `${i+1},"${c.fullName}","${c.idNumber}","${c.mobile}","${c.date}"`).join("\n");
+    return header + rows;
+  }
+
+  function toDataUri(content, mime) {
+    return `data:${mime};charset=utf-8,${encodeURIComponent(content)}`;
+  }
+
+  function renderDownloadPanel(containerId) {
+    const today = new Date().toISOString().split("T")[0];
+    const htmlUri = toDataUri(buildHtmlContent(), "text/html");
+    const csvUri  = toDataUri(buildCsvContent(),  "text/csv");
+    document.getElementById(containerId).innerHTML = `
+      <div style="font-weight:700;color:#2e7d32;margin-bottom:12px;font-size:14px">📥 Download Records (${comrades.length} comrades)</div>
+      <a href="${htmlUri}" download="Carlos_Lunch_${today}.html" class="dl-link">
+        <span style="font-size:22px">📄</span>
+        <div class="dl-link-label">
+          <div>Carlos_Lunch_${today}.html</div>
+          <div class="dl-link-sub">Open in browser → print as Word/PDF</div>
+        </div>
+        <span class="dl-badge">⬇ Download</span>
+      </a>
+      <a href="${csvUri}" download="Carlos_Lunch_${today}.csv" class="dl-link">
+        <span style="font-size:22px">📊</span>
+        <div class="dl-link-label">
+          <div>Carlos_Lunch_${today}.csv</div>
+          <div class="dl-link-sub">Opens in Excel / Google Sheets</div>
+        </div>
+        <span class="dl-badge">⬇ Download</span>
+      </a>
+      <div style="font-size:11px;color:#555;background:rgba(255,255,255,0.6);border-radius:6px;padding:8px 10px">
+        💡 <strong>Tip:</strong> Open the .html file in Chrome, then <strong>Ctrl+P → Save as PDF</strong>, or copy-paste into Word.
+      </div>`;
+  }
+
+  // ---- Init ----
+  showView("home");
+</script>
+</body>
+</html>
